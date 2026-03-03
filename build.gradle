@@ -1,0 +1,74 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.0.3'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'jacoco'
+}
+
+group = 'org.example'
+version = '0.0.1-SNAPSHOT'
+description = 'semana4.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // Use the standard Spring Boot web starter
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // Use the standard Spring Boot test starter
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    // explicit autoconfigure module in case it's not on the test classpath
+    testImplementation 'org.springframework.boot:spring-boot-test-autoconfigure'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+// JaCoCo report configuration
+jacoco {
+    toolVersion = "0.8.10"
+}
+
+tasks.configureEach {
+    // no-op placeholder to keep existing tasks intact
+}
+
+// If the task already exists create or configure it safely
+def jacocoReportTaskName = 'jacocoTestReport'
+if (tasks.findByName(jacocoReportTaskName) != null) {
+    tasks.named(jacocoReportTaskName, org.gradle.testing.jacoco.tasks.JacocoReport).configure {
+        dependsOn tasks.test
+        reports {
+            xml.required = false
+            csv.required = false
+            html.required = true
+            html.outputLocation.set(file("${buildDir}/reports/jacoco"))
+        }
+        executionData.setFrom(fileTree(buildDir).include("**/jacoco/*.exec", "**/jacocoTest.exec"))
+        sourceDirectories.setFrom(files(sourceSets.main.allSource.srcDirs))
+        classDirectories.setFrom(files(sourceSets.main.output))
+    }
+} else {
+    tasks.register(jacocoReportTaskName, org.gradle.testing.jacoco.tasks.JacocoReport) {
+        dependsOn tasks.test
+        reports {
+            xml.required = false
+            csv.required = false
+            html.required = true
+            html.outputLocation.set(file("${buildDir}/reports/jacoco"))
+        }
+        executionData.setFrom(fileTree(buildDir).include("**/jacoco/*.exec", "**/jacocoTest.exec"))
+        sourceDirectories.setFrom(files(sourceSets.main.allSource.srcDirs))
+        classDirectories.setFrom(files(sourceSets.main.output))
+    }
+}
